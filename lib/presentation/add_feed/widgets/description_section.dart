@@ -27,7 +27,7 @@ class DescriptionSection extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
             child: TextField(
-              controller: TextEditingController(text: provider.description),
+              controller: provider.descriptionController,
               onChanged: (value) => provider.updateDescription(value),
               maxLines: 6,
               style: AppTextStyles.body.copyWith(

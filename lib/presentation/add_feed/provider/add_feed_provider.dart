@@ -12,7 +12,7 @@ class AddFeedProvider extends ChangeNotifier {
   final ImagePicker _imagePicker = ImagePicker();
   XFile? _selectedVideo;
   XFile? _selectedThumbnail;
-  String _description = 'This is My description.';
+  TextEditingController descriptionController=TextEditingController();
   final List<String> _categories = [
     'Physics',
     'Artificial Intelligence',
@@ -25,7 +25,7 @@ class AddFeedProvider extends ChangeNotifier {
   bool isLoading = false;
   XFile? get selectedVideo => _selectedVideo;
   XFile? get selectedThumbnail => _selectedThumbnail;
-  String get description => _description;
+  TextEditingController get _descriptionController => descriptionController;
   List<String> get categories => _categories;
   List<String> get selectedCategories => _selectedCategories;
 
@@ -69,7 +69,7 @@ class AddFeedProvider extends ChangeNotifier {
   }
 
   void updateDescription(String value) {
-    _description = value;
+      descriptionController.text = value;
     notifyListeners();
   }
 
@@ -103,6 +103,10 @@ class AddFeedProvider extends ChangeNotifier {
       _showErrorSnackBar('Please select at least one category');
       return;
     }
+    if(descriptionController.text.isEmpty){
+      _showErrorSnackBar('Please provide Descrption');
+      return;
+    }
 
     isLoading = true;
     notifyListeners();
@@ -111,14 +115,14 @@ class AddFeedProvider extends ChangeNotifier {
       await FeedRepository(ApiService()).submitFeed(
         videoPath: _selectedVideo!.path,
         thumbnailPath: _selectedThumbnail!.path,
-        description: _description,
+        description: descriptionController.text,
         categories: _selectedCategories,
         token: token,
       );
       // Clear the state after successful submission
       _selectedVideo = null;
       _selectedThumbnail = null;
-      _description = ''; // Or '' for empty
+      descriptionController.clear(); // Or '' for empty
       _selectedCategories.clear();
       notifyListeners();
 
