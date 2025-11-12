@@ -22,7 +22,6 @@ class ChipBar extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
 
-    final first = items.first;
     final rest = items.length > 1 ? items.sublist(1) : <String>[];
 
     return SizedBox(

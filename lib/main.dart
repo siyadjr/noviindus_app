@@ -5,6 +5,7 @@ import 'package:task_noviindus/core/routes/routes.dart';
 import 'package:task_noviindus/core/services/navigation_service.dart';
 import 'package:task_noviindus/data/repositories/auth_repository.dart';
 import 'package:task_noviindus/data/repositories/feed_repository.dart';
+import 'package:task_noviindus/presentation/add_feed/provider/add_feed_provider.dart';
 import 'package:task_noviindus/presentation/home/provider/feed_playing_provider.dart';
 import 'package:task_noviindus/presentation/home/provider/home_provider.dart';
 import 'package:task_noviindus/presentation/login/provider/auth_provider.dart';
@@ -30,6 +31,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthProvider(authRepository)),
         ChangeNotifierProvider(create: (_) => HomeProvider(feedRepository)),
         ChangeNotifierProvider(create: (_) => FeedVideoProvider()),
+        ChangeNotifierProvider(create: (_) => AddFeedProvider()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

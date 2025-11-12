@@ -20,7 +20,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               SizedBox(height: MediaQuery.of(context).size.height * 0.03),
               Padding(
-                padding: const EdgeInsets.all(30.0),
+                padding: const EdgeInsets.all(25.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -45,10 +45,15 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    CircleAvatar(
-                      radius: 25,
-                      backgroundImage: AssetImage(
-                        'assets/images/pngs/image.png',
+                    GestureDetector(
+                      onTap: () {
+                        // Handle profile picture tap
+                      },
+                      child: CircleAvatar(
+                        radius: 25,
+                        backgroundImage: AssetImage(
+                          'assets/images/pngs/image.png',
+                        ),
                       ),
                     ),
                   ],
@@ -61,7 +66,7 @@ class HomeScreen extends StatelessWidget {
                   homeProvider.updateIndex(index);
                 },
               ),
-              SizedBox(height: 20),
+              SizedBox(height: 10),
               homeProvider.isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : homeProvider.allFeeds.isEmpty
@@ -73,7 +78,7 @@ class HomeScreen extends StatelessWidget {
                     )
                   : ListView.separated(
                       separatorBuilder: (context, index) {
-                        return const SizedBox(height: 20);
+                        return const Divider(height: 30, color: AppColors.gray);
                       },
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -81,7 +86,6 @@ class HomeScreen extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final feed = homeProvider.allFeeds[index];
                         return Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
                             borderRadius: BorderRadius.circular(12),
@@ -179,7 +183,10 @@ class HomeScreen extends StatelessWidget {
                                     },
                                   ),
                                 ),
-
+                              Text(
+                                'Lorem ipsum dolor sit amet consectetur. Porta at id hac vitae. Et tortor at vehicula euismod mi viverra.',
+                                style: AppTextStyles.body,
+                              ),
                               // Likes count with padding
                             ],
                           ),
@@ -189,6 +196,15 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        shape: CircleBorder(),
+        backgroundColor: AppColors.defaultRed,
+        child: Icon(Icons.add, color: AppColors.white),
+        onPressed: () {
+          // Navigate to Add Feed Screen
+          Navigator.pushNamed(context, '/addFeed');
+        },
       ),
     );
   }

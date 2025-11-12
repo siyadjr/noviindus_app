@@ -32,7 +32,7 @@ class SimpleVideoPlayer extends StatelessWidget {
 
         // Show thumbnail when not playing
         if (!isPlaying) {
-          return _buildThumbnailView(context, videoProvider, hasError, isUsingFallback);
+          return _buildThumbnailView(context, videoProvider, hasError, isUsingFallback, isBuffering);
         }
 
         // Show video player when playing
@@ -52,7 +52,8 @@ class SimpleVideoPlayer extends StatelessWidget {
     BuildContext context, 
     FeedVideoProvider videoProvider, 
     bool hasError, 
-    bool isUsingFallback
+    bool isUsingFallback,
+    bool isBuffering,
   ) {
     return AspectRatio(
       aspectRatio: 16 / 9,
@@ -96,23 +97,28 @@ class SimpleVideoPlayer extends StatelessWidget {
               ),
             ),
           
-          // Play button overlay
-          GestureDetector(
-            onTap: () => videoProvider.play(
-              feedId, 
-              videoUrl, 
-              token, 
-              fallbackUrl: fallbackUrl
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.35),
-                shape: BoxShape.circle,
+          // Show progress indicator instead of play button during buffering or error
+          if (isBuffering || hasError)
+            const CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            )
+          else
+            GestureDetector(
+              onTap: () => videoProvider.play(
+                feedId, 
+                videoUrl, 
+                token, 
+                fallbackUrl: fallbackUrl
               ),
-              padding: const EdgeInsets.all(8),
-              child: const Icon(Icons.play_arrow, size: 56, color: Colors.white),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.35),
+                  shape: BoxShape.circle,
+                ),
+                padding: const EdgeInsets.all(8),
+                child: const Icon(Icons.play_arrow, size: 56, color: Colors.white),
+              ),
             ),
-          ),
         ],
       ),
     );

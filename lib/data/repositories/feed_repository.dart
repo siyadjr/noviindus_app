@@ -1,4 +1,6 @@
+// lib/data/repositories/feed_repository.dart
 import 'dart:developer' as developer;
+import 'package:dio/dio.dart';
 import 'package:task_noviindus/core/network/api_service.dart';
 import 'package:task_noviindus/data/models/feed_model.dart';
 
@@ -18,7 +20,6 @@ class FeedRepository {
 
       developer.log('[FeedRepository] Raw response: ${response.data}');
 
-      // Extract response data and deserialize into FeedModel
       if (response.data is Map<String, dynamic>) {
         final feedModel = FeedModel.fromJson(
           response.data as Map<String, dynamic>,
@@ -64,6 +65,49 @@ class FeedRepository {
         '[FeedRepository] Error fetching feed by category: $e',
         error: e,
       );
+      rethrow;
+    }
+  }
+
+  // lib/data/repositories/feed_repository.dart
+  Future<void> submitFeed({
+    required String videoPath,
+    required String thumbnailPath,
+    required String description,
+    required List<String> categories,
+    String? token, // Optional token
+  }) async {
+    try {
+      final String path = 'my_feed';
+      developer.log('[FeedRepository] Submitting feed to path: $path');
+
+      final formData = FormData.fromMap({
+        'video': await MultipartFile.fromFile(
+          videoPath,
+          filename: videoPath.split('/').last,
+        ),
+        'image': await MultipartFile.fromFile(
+          thumbnailPath,
+          filename: thumbnailPath.split('/').last,
+        ), // Changed from 'thumbnail' to 'image'
+        'desc': description, // Changed from 'description' to 'desc'
+        'categories': categories,
+      });
+
+      final response = await apiService.postFormWithProgress(
+        path,
+        formData,
+        token: token,
+        onSendProgress: (sent, total) {
+          developer.log('[FeedRepository] Upload progress: $sent/$total');
+        },
+      );
+
+      developer.log(
+        '[FeedRepository] Feed submission response: ${response.data}',
+      );
+    } catch (e) {
+      developer.log('[FeedRepository] Error submitting feed: $e', error: e);
       rethrow;
     }
   }

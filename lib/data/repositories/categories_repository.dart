@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:task_noviindus/core/network/api_service.dart';
 import 'package:task_noviindus/data/models/category_model.dart';
-import 'package:task_noviindus/data/repositories/local_storage_repository.dart';
 
 class CategoriesRepository {
   final ApiService apiService = ApiService();
