@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:task_noviindus/core/network/api_service.dart';
+import 'package:task_noviindus/core/routes/routes.dart';
+import 'package:task_noviindus/core/services/navigation_service.dart';
+import 'package:task_noviindus/data/repositories/auth_repository.dart';
+import 'package:task_noviindus/presentation/home/provider/home_provider.dart';
+import 'package:task_noviindus/presentation/login/provider/auth_provider.dart';
 import 'package:task_noviindus/presentation/splash/provider/splash_provider.dart';
-import 'package:task_noviindus/presentation/splash/screens/splash_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -13,12 +18,19 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => SplashProvider())],
+      providers: [
+        ChangeNotifierProvider(create: (_) => SplashProvider()),
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider(AuthRepository(ApiService())),
+        ),ChangeNotifierProvider(create:  (_) => HomeProvider())
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Noviindus',
         theme: ThemeData(primarySwatch: Colors.blue),
-        home: const SplashScreen(),
+        navigatorKey: NavigationService.navigatorKey,
+        initialRoute: Routes.splash,
+        onGenerateRoute: Routes.onGenerateRoute,
       ),
     );
   }

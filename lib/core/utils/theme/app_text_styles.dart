@@ -15,6 +15,7 @@ class AppTextStyles {
     color: AppColors.white,
     fontSize: 13,
     height: 1.6,
+    
   );
 
   static const TextStyle phoneInput = TextStyle(
