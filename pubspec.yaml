@@ -43,6 +43,7 @@ dependencies:
   better_player_plus: ^1.0.8
   image_picker: ^1.2.1
   dotted_border: ^3.1.0
+  flutter_animator: ^3.2.2
 
 
 

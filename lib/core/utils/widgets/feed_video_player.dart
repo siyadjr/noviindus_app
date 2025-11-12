@@ -8,7 +8,7 @@ class SimpleVideoPlayer extends StatelessWidget {
   final String videoUrl;
   final String thumbnailUrl;
   final String token;
-  
+
   static const String fallbackUrl =
       'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
 
@@ -32,26 +32,32 @@ class SimpleVideoPlayer extends StatelessWidget {
 
         // Show thumbnail when not playing
         if (!isPlaying) {
-          return _buildThumbnailView(context, videoProvider, hasError, isUsingFallback, isBuffering);
+          return _buildThumbnailView(
+            context,
+            videoProvider,
+            hasError,
+            isUsingFallback,
+            isBuffering,
+          );
         }
 
         // Show video player when playing
         return _buildVideoPlayerView(
-          context, 
-          videoProvider, 
-          controller, 
-          isBuffering, 
-          hasError, 
-          isUsingFallback
+          context,
+          videoProvider,
+          controller,
+          isBuffering,
+          hasError,
+          isUsingFallback,
         );
       },
     );
   }
 
   Widget _buildThumbnailView(
-    BuildContext context, 
-    FeedVideoProvider videoProvider, 
-    bool hasError, 
+    BuildContext context,
+    FeedVideoProvider videoProvider,
+    bool hasError,
     bool isUsingFallback,
     bool isBuffering,
   ) {
@@ -74,7 +80,7 @@ class SimpleVideoPlayer extends StatelessWidget {
               ),
             ),
           ),
-          
+
           // Error/fallback indicator
           if (hasError || isUsingFallback)
             Positioned(
@@ -96,7 +102,7 @@ class SimpleVideoPlayer extends StatelessWidget {
                 ),
               ),
             ),
-          
+
           // Show progress indicator instead of play button during buffering or error
           if (isBuffering || hasError)
             const CircularProgressIndicator(
@@ -105,10 +111,10 @@ class SimpleVideoPlayer extends StatelessWidget {
           else
             GestureDetector(
               onTap: () => videoProvider.play(
-                feedId, 
-                videoUrl, 
-                token, 
-                fallbackUrl: fallbackUrl
+                feedId,
+                videoUrl,
+                token,
+                fallbackUrl: fallbackUrl,
               ),
               child: Container(
                 decoration: BoxDecoration(
@@ -116,7 +122,11 @@ class SimpleVideoPlayer extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 padding: const EdgeInsets.all(8),
-                child: const Icon(Icons.play_arrow, size: 56, color: Colors.white),
+                child: const Icon(
+                  Icons.play_arrow,
+                  size: 56,
+                  color: Colors.white,
+                ),
               ),
             ),
         ],
@@ -132,8 +142,11 @@ class SimpleVideoPlayer extends StatelessWidget {
     bool hasError,
     bool isUsingFallback,
   ) {
-    final aspectRatio = (controller?.value.aspectRatio ?? (16 / 9)).clamp(0.1, 10.0);
-    
+    final aspectRatio = (controller?.value.aspectRatio ?? (16 / 9)).clamp(
+      0.1,
+      10.0,
+    );
+
     return AspectRatio(
       aspectRatio: aspectRatio,
       child: Stack(
@@ -142,7 +155,7 @@ class SimpleVideoPlayer extends StatelessWidget {
           // Video player
           if (controller != null && controller.value.isInitialized)
             VideoPlayer(controller),
-          
+
           // Buffering indicator
           if (isBuffering)
             const Center(
@@ -150,7 +163,7 @@ class SimpleVideoPlayer extends StatelessWidget {
                 valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
               ),
             ),
-          
+
           // Error/fallback banner
           if (hasError || isUsingFallback)
             Positioned(
@@ -172,10 +185,10 @@ class SimpleVideoPlayer extends StatelessWidget {
                 ),
               ),
             ),
-          
+
           // Play/pause overlay
           _buildPlayPauseOverlay(context, videoProvider, controller),
-          
+
           // Bottom controls
           _buildBottomControls(context, videoProvider, controller),
         ],
@@ -191,7 +204,7 @@ class SimpleVideoPlayer extends StatelessWidget {
     return GestureDetector(
       onTap: () async {
         if (controller == null) return;
-        
+
         if (controller.value.isPlaying) {
           await videoProvider.pauseVideo(feedId);
         } else {
@@ -212,8 +225,8 @@ class SimpleVideoPlayer extends StatelessWidget {
               ),
               padding: const EdgeInsets.all(16),
               child: Icon(
-                (controller?.value.isPlaying ?? false) 
-                    ? Icons.pause 
+                (controller?.value.isPlaying ?? false)
+                    ? Icons.pause
                     : Icons.play_arrow,
                 size: 48,
                 color: Colors.white,
@@ -248,7 +261,7 @@ class SimpleVideoPlayer extends StatelessWidget {
                 backgroundColor: Colors.white24,
               ),
             ),
-          
+
           // Control buttons
           Row(
             children: [
@@ -256,12 +269,17 @@ class SimpleVideoPlayer extends StatelessWidget {
               IconButton(
                 onPressed: () async {
                   if (controller == null) return;
-                  
+
                   if (controller.value.isPlaying) {
                     await videoProvider.pauseVideo(feedId);
                   } else {
                     await controller.play();
-                    videoProvider.play(feedId, videoUrl, token, fallbackUrl: fallbackUrl);
+                    videoProvider.play(
+                      feedId,
+                      videoUrl,
+                      token,
+                      fallbackUrl: fallbackUrl,
+                    );
                   }
                 },
                 icon: Icon(
@@ -271,7 +289,7 @@ class SimpleVideoPlayer extends StatelessWidget {
                   color: Colors.white,
                 ),
               ),
-              
+
               // Current time
               Text(
                 controller != null
@@ -279,9 +297,9 @@ class SimpleVideoPlayer extends StatelessWidget {
                     : '00:00',
                 style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
-              
+
               const Text(' / ', style: TextStyle(color: Colors.white70)),
-              
+
               // Total duration
               Text(
                 controller != null
@@ -289,9 +307,9 @@ class SimpleVideoPlayer extends StatelessWidget {
                     : '00:00',
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
-              
+
               const Spacer(),
-              
+
               // Volume control
               IconButton(
                 onPressed: () => videoProvider.toggleMute(feedId),
@@ -302,7 +320,7 @@ class SimpleVideoPlayer extends StatelessWidget {
                   color: Colors.white,
                 ),
               ),
-              
+
               // Fullscreen
               IconButton(
                 onPressed: () => _openFullscreen(context, controller),
@@ -315,9 +333,12 @@ class SimpleVideoPlayer extends StatelessWidget {
     );
   }
 
-  void _openFullscreen(BuildContext context, VideoPlayerController? controller) {
+  void _openFullscreen(
+    BuildContext context,
+    VideoPlayerController? controller,
+  ) {
     if (controller == null) return;
-    
+
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => Scaffold(

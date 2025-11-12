@@ -39,6 +39,8 @@ class CustomTextFormField extends StatelessWidget {
           horizontal: 16,
           vertical: 14,
         ),
+        label: Text('8129466718' ?? ''),
+        labelStyle: AppTextStyles.body.copyWith(color: AppColors.white),
         hintText: hintText ?? '',
         hintStyle: AppTextStyles.hint,
         enabledBorder: OutlineInputBorder(

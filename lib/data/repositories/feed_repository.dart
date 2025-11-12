@@ -1,8 +1,8 @@
-// lib/data/repositories/feed_repository.dart
 import 'dart:developer' as developer;
 import 'package:dio/dio.dart';
 import 'package:task_noviindus/core/network/api_service.dart';
 import 'package:task_noviindus/data/models/feed_model.dart';
+import 'package:task_noviindus/data/models/my_feed_model.dart'; // Updated to use MyFeedResult
 
 class FeedRepository {
   final ApiService apiService;
@@ -69,7 +69,6 @@ class FeedRepository {
     }
   }
 
-  // lib/data/repositories/feed_repository.dart
   Future<void> submitFeed({
     required String videoPath,
     required String thumbnailPath,
@@ -89,8 +88,8 @@ class FeedRepository {
         'image': await MultipartFile.fromFile(
           thumbnailPath,
           filename: thumbnailPath.split('/').last,
-        ), // Changed from 'thumbnail' to 'image'
-        'desc': description, // Changed from 'description' to 'desc'
+        ),
+        'desc': description,
         'categories': categories,
       });
 
@@ -111,4 +110,43 @@ class FeedRepository {
       rethrow;
     }
   }
+
+  Future<List<MyFeedResult>> getMyFeeds(String? token) async {
+    try {
+      final String path = 'my_feed';
+      developer.log('[FeedRepository] Fetching feed from path: $path');
+      final response = await apiService.get(path, token: token);
+      developer.log('[FeedRepository] Raw response: ${response.data}');
+      if (response.data is Map<String, dynamic>) {
+        final feedModel = MyFeedModel.fromJson(response.data as Map<String, dynamic>);
+        developer.log('[FeedRepository] Successfully parsed feed. Found ${feedModel.results.length} results');
+        return List<MyFeedResult>.from(feedModel.results);
+      } else {
+        throw Exception('Unexpected response format');
+      }
+    } catch (e) {
+      developer.log('[FeedRepository] Error fetching feed: $e', error: e);
+      rethrow;
+    }
+  }
+
+  // New method for pagination
+  Future<List<MyFeedResult>> getMyFeedsFromUrl(String? token, String url) async {
+    try {
+      developer.log('[FeedRepository] Fetching feed from URL: $url');
+      final response = await apiService.get(url, token: token);
+      developer.log('[FeedRepository] Raw response: ${response.data}');
+      if (response.data is Map<String, dynamic>) {
+        final feedModel = MyFeedModel.fromJson(response.data as Map<String, dynamic>);
+        developer.log('[FeedRepository] Successfully parsed feed. Found ${feedModel.results.length} results');
+        return List<MyFeedResult>.from(feedModel.results);
+      } else {
+        throw Exception('Unexpected response format');
+      }
+    } catch (e) {
+      developer.log('[FeedRepository] Error fetching feed from URL: $e', error: e);
+      rethrow;
+    }
+  }
+
 }

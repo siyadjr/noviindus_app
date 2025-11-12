@@ -9,6 +9,7 @@ import 'package:task_noviindus/presentation/add_feed/provider/add_feed_provider.
 import 'package:task_noviindus/presentation/home/provider/feed_playing_provider.dart';
 import 'package:task_noviindus/presentation/home/provider/home_provider.dart';
 import 'package:task_noviindus/presentation/login/provider/auth_provider.dart';
+import 'package:task_noviindus/presentation/my_feed/provider/my_feed_provider.dart';
 import 'package:task_noviindus/presentation/splash/provider/splash_provider.dart';
 
 void main() {
@@ -32,6 +33,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => HomeProvider(feedRepository)),
         ChangeNotifierProvider(create: (_) => FeedVideoProvider()),
         ChangeNotifierProvider(create: (_) => AddFeedProvider()),
+        ChangeNotifierProvider(create: (_) => MyFeedProvider()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

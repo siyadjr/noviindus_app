@@ -22,10 +22,14 @@ class SplashScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.social_distance_outlined),
+                Icon(
+                  Icons.rocket_launch_outlined,
+                  size: 100,
+                  color: AppColors.white,
+                ),
                 const SizedBox(height: 20),
                 const Text(
-                  'Frijo',
+                  'NoviIndus App',
                   style: TextStyle(
                     color: AppColors.white,
                     fontSize: 24,
