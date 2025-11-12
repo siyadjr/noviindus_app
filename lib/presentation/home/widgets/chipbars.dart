@@ -1,40 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:task_noviindus/core/utils/theme/app_colors.dart';
 
-class ChipTabBar extends StatelessWidget {
+/// ChipBar with a fixed first chip, a fixed vertical divider, and a
+/// horizontally scrollable list for the remaining chips.
+///
+/// - The first chip keeps its original selected color (AppColors.secondary).
+/// - Scrollable chips when selected use a light-gray background.
+class ChipBar extends StatelessWidget {
   final List<String> items;
-  final int selectedIndex;
+  final int selectedIndex; // index in the original items list
   final ValueChanged<int> onTap;
 
-  const ChipTabBar({
-    super.key,
+  const ChipBar({
+    Key? key,
     required this.items,
     required this.selectedIndex,
     required this.onTap,
-  });
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
 
+    final first = items.first;
+    final rest = items.length > 1 ? items.sublist(1) : <String>[];
+
     return SizedBox(
-      height: 54,
+      height: 56,
       child: Row(
         children: [
-          Chip(
-            items: [items[0]],
-            selectedIndex: selectedIndex == 0 ? 0 : -1,
-            onTap: (index) => onTap(0),
-            isFixed: true,
+          // Fixed first chip
+          Padding(
+            padding: const EdgeInsets.only(left: 16, right: 8),
+            child: GestureDetector(
+              onTap: () => onTap(0),
+              child: _buildFirstChip(0, 'Explore', selectedIndex == 0),
+            ),
           ),
-          Expanded(
+
+          // Fixed divider
+          Container(
+            width: 1,
+            height: 32,
+            color: const Color(0xFF343434),
+            margin: const EdgeInsets.only(right: 12),
+          ),
+
+          // Scrollable chips
+          Flexible(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: Chip(
-                items: items.sublist(1),
-                selectedIndex: selectedIndex > 0 ? selectedIndex - 1 : -1,
-                onTap: (index) => onTap(index + 1),
-                isFixed: false,
+              child: Row(
+                children: List.generate(rest.length, (i) {
+                  final originalIndex = i + 1;
+                  final label = rest[i];
+                  final isSelected = selectedIndex == originalIndex;
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      right: i == rest.length - 1 ? 16 : 10,
+                      top: 6,
+                      bottom: 6,
+                    ),
+                    child: GestureDetector(
+                      onTap: () => onTap(originalIndex),
+                      child: _buildScrollChip(originalIndex, label, isSelected),
+                    ),
+                  );
+                }),
               ),
             ),
           ),
@@ -42,99 +74,68 @@ class ChipTabBar extends StatelessWidget {
       ),
     );
   }
-}
 
-class Chip extends StatelessWidget {
-  final List<String> items;
-  final int selectedIndex;
-  final ValueChanged<int> onTap;
-  final bool isFixed;
-
-  const Chip({
-    super.key,
-    required this.items,
-    required this.selectedIndex,
-    required this.onTap,
-    required this.isFixed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: isFixed ? 16 : 0),
+  Widget _buildFirstChip(int index, String label, bool isSelected) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.secondary,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.red, width: 1),
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.35),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
+      ),
       child: Row(
         children: [
-          if (isFixed == false)
-            Container(
-              width: 1,
-              height: 32,
-              color: const Color(0xFF343434),
-              margin: const EdgeInsets.symmetric(horizontal: 12),
+          // Image.asset(
+          //   'assets/images/pngs/ankr-(ankr).png',
+          //   color: AppColors.white,
+          //   height: 20,
+          // ),
+          Icon(Icons.flag, color: AppColors.white, size: 20),
+          SizedBox(width: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Montserrat',
+              color: AppColors.white,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              fontSize: 14,
             ),
-          ...List.generate(items.length, (index) {
-            final isSelected = index == selectedIndex;
-            return Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: GestureDetector(
-                onTap: () => onTap(index),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.secondary
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: isSelected
-                          ? AppColors.red
-                          : const Color(0xFF343434),
-                      width: 1,
-                    ),
-                    boxShadow: isSelected
-                        ? [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.35),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Row(
-                    children: [
-                      if (items[index].toLowerCase() == 'explore')
-                        const Padding(
-                          padding: EdgeInsets.only(right: 8.0),
-                          child: Icon(
-                            Icons.explore,
-                            size: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      Text(
-                        items[index],
-                        style: TextStyle(
-                          fontFamily: 'Montserrat',
-                          color: isSelected
-                              ? AppColors.white
-                              : const Color(0xFF9A9A9A),
-                          fontWeight: isSelected
-                              ? FontWeight.w600
-                              : FontWeight.w500,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }),
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildScrollChip(int index, String label, bool isSelected) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: isSelected ? AppColors.gray : Colors.transparent,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: isSelected ? const Color(0xFFBDBDBD) : const Color(0xFF343434),
+          width: 1,
+        ),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Montserrat',
+          color: AppColors.white,
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+          fontSize: 14,
+        ),
       ),
     );
   }

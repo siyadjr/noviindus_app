@@ -131,7 +131,15 @@ class LoginScreen extends StatelessWidget {
                                 ],
                               ),
                               child: authProvider.state == AuthState.loading
-                                  ? const CircularProgressIndicator()
+                                  ? const Center(
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              AppColors.white,
+                                            ),
+                                      ),
+                                    )
                                   : const Icon(
                                       Icons.arrow_forward,
                                       color: AppColors.white,

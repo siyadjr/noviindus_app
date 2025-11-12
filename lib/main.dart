@@ -4,6 +4,8 @@ import 'package:task_noviindus/core/network/api_service.dart';
 import 'package:task_noviindus/core/routes/routes.dart';
 import 'package:task_noviindus/core/services/navigation_service.dart';
 import 'package:task_noviindus/data/repositories/auth_repository.dart';
+import 'package:task_noviindus/data/repositories/feed_repository.dart';
+import 'package:task_noviindus/presentation/home/provider/feed_playing_provider.dart';
 import 'package:task_noviindus/presentation/home/provider/home_provider.dart';
 import 'package:task_noviindus/presentation/login/provider/auth_provider.dart';
 import 'package:task_noviindus/presentation/splash/provider/splash_provider.dart';
@@ -17,12 +19,17 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Initialize services
+    final apiService = ApiService();
+    final authRepository = AuthRepository(apiService);
+    final feedRepository = FeedRepository(apiService);
+
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => SplashProvider()),
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider(AuthRepository(ApiService())),
-        ),ChangeNotifierProvider(create:  (_) => HomeProvider())
+        ChangeNotifierProvider(create: (_) => AuthProvider(authRepository)),
+        ChangeNotifierProvider(create: (_) => HomeProvider(feedRepository)),
+        ChangeNotifierProvider(create: (_) => FeedVideoProvider()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
